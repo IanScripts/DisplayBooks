@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Cart</title>
+</head>
+<body style="font-family: sans-serif;">
+    <h1>Your Cart</h1>
+
+    {% if items %}
+        <table border="1" cellpadding="5">
+            <tr>
+                <th>Book</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Line Total</th>
+                <th>Remove</th>
+            </tr>
+
+            {% for item in items %}
+            <tr>
+                <td>{{ item.title }}</td>
+                <td>{{ item.price }}</td>
+                <td>{{ item.qty }}</td>
+                <td>{{ item.line_total }}</td>
+                <td>
+                    <a href="{% url 'remove_from_cart' item.book_id %}">
+                        remove
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Cart Total: {{ total }}</h3>
+
+        <p><a href="{% url 'displaybooks' %}">⬅ Continue browsing</a></p>
+
+    {% else %}
+        <p>Your cart is empty.</p>
+        <p><a href="{% url 'displaybooks' %}">Browse books</a></p>
+    {% endif %}
+</body>
+</html>

@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render,redirect,get_object_or_404
 from django.http import HttpResponse
 # Create your views here.
 from .models import MainMenu
@@ -100,4 +100,66 @@ def book_delete(request, book_id):
                   {
                       'item_list': MainMenu.objects.all(),
                   })
+"""NEW"""
 
+def _get_cart(session):
+    return session.get('cart', {})
+
+def _save_cart(session, cart):
+    session['cart'] = cart
+    session.modified = True
+
+
+def add_to_cart(request, book_id):
+    book = get_object_or_404(Book, id=book_id)
+
+    cart = _get_cart(request.session)
+    key = str(book.id)
+
+    if key in cart:
+        cart[key]['qty'] += 1
+    else:
+        cart[key] = {
+            'title': book.name,
+            'price': float(book.price),
+            'qty': 1,
+        }
+
+    _save_cart(request.session, cart)
+    return redirect('displaybooks')
+
+
+def view_cart(request):
+    cart = _get_cart(request.session)
+
+    items = []
+    total = 0.0
+
+    for book_id, entry in cart.items():
+        line_total = entry['price'] * entry['qty']
+        total += line_total
+
+        items.append({
+            'book_id': book_id,
+            'title': entry['title'],
+            'price': entry['price'],
+            'qty': entry['qty'],
+            'line_total': line_total,
+        })
+
+    context = {
+        'items': items,
+        'total': total,
+    }
+    return render(request, 'bookMng/cart.html', context)
+
+
+def remove_from_cart(request, book_id):
+    cart = _get_cart(request.session)
+    key = str(book_id)
+
+    if key in cart:
+        del cart[key]
+
+    _save_cart(request.session, cart)
+    return redirect('view_cart')

@@ -22,6 +22,8 @@
           <th>
               User Name
           </th>
+
+           <th>Add</th>
       </tr>
 
    {% for book in books %}
@@ -37,7 +39,18 @@
             {{ book.username }}
          </td>
 
+      <td>
+          <a href="{% url 'add_to_cart' book.id %}">
+              Add to Cart
+          </a>
+
+      </td>
+
       </tr>
    {% endfor %}
    </table>
+<p style="margin-top:15px;">
+            <a href="{% url 'view_cart' %}">🛒 View Cart</a>
+        </p>
+
 {% endblock content %}
